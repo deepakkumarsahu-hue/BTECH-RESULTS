@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BTech 2025 Batch - 2nd Semester Result Analysis</title>
+  <meta name="description" content="Comprehensive result analysis for BTech 2025 Batch 2nd Semester - grade charts, SGPA rankings, subject-wise performance.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117; --bg2: #161b22; --bg3: #21262d; --card: #1c2128;
+      --border: #30363d; --text: #e6edf3; --text2: #8b949e;
+      --accent: #7c3aed; --gold: #f59e0b; --silver: #94a3b8; --bronze: #b45309;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; min-height:100vh; }
+    .header {
+      background: linear-gradient(135deg,#1a0533 0%,#0f0523 30%,#0a1628 70%,#0d2137 100%);
+      padding:40px 32px 32px; border-bottom:1px solid var(--border); position:relative; overflow:hidden;
+    }
+    .header::before {
+      content:''; position:absolute; inset:0;
+      background:radial-gradient(ellipse 800px 400px at 60% 50%,rgba(124,58,237,0.18) 0%,transparent 70%);
+    }
+    .header-inner { position:relative; max-width:1400px; margin:0 auto; }
+    .badge {
+      display:inline-flex; align-items:center; gap:6px;
+      background:rgba(124,58,237,0.15); border:1px solid rgba(124,58,237,0.4);
+      color:#a78bfa; padding:4px 14px; border-radius:999px;
+      font-size:12px; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; margin-bottom:14px;
+    }
+    h1 {
+      font-family:'Outfit',sans-serif; font-size:clamp(24px,4vw,42px); font-weight:800;
+      background:linear-gradient(135deg,#e2d9f3 30%,#a78bfa 70%,#7c3aed);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; line-height:1.2; margin-bottom:8px;
+    }
+    .subtitle { color:var(--text2); font-size:15px; }
+    .meta-row { display:flex; flex-wrap:wrap; gap:16px; margin-top:24px; }
+    .meta-chip {
+      display:flex; align-items:center; gap:8px;
+      background:rgba(255,255,255,0.04); border:1px solid var(--border);
+      padding:8px 16px; border-radius:8px; font-size:13px; color:var(--text2);
+    }
+    .meta-chip strong { color:var(--text); }
+    .main { max-width:1400px; margin:0 auto; padding:32px 24px; }
+    .section { margin-bottom:48px; }
+    .section-title {
+      font-family:'Outfit',sans-serif; font-size:22px; font-weight:700;
+      margin-bottom:20px; display:flex; align-items:center; gap:10px;
+    }
+    .section-title span { width:4px; height:24px; background:var(--accent); border-radius:2px; display:inline-block; }
+    .stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; }
+    .stat-card {
+      background:var(--card); border:1px solid var(--border); border-radius:16px;
+      padding:24px 20px; position:relative; overflow:hidden;
+      transition:transform 0.2s,box-shadow 0.2s;
+    }
+    .stat-card:hover { transform:translateY(-3px); box-shadow:0 12px 32px rgba(0,0,0,0.4); }
+    .stat-card::before {
+      content:''; position:absolute; top:-40px; right:-40px;
+      width:100px; height:100px; border-radius:50%; opacity:0.1;
+    }
+    .stat-card.c1::before { background:#7c3aed; }
+    .stat-card.c2::before { background:#3b82f6; }
+    .stat-card.c3::before { background:#06b6d4; }
+    .stat-card.c4::before { background:#f59e0b; }
+    .stat-card.c5::before { background:#10b981; }
+    .stat-card.c6::before { background:#ef4444; }
+    .stat-icon { font-size:28px; margin-bottom:12px; }
+    .stat-val { font-size:36px; font-weight:800; font-family:'Outfit',sans-serif; line-height:1; }
+    .stat-card.c1 .stat-val { color:#a78bfa; }
+    .stat-card.c2 .stat-val { color:#60a5fa; }
+    .stat-card.c3 .stat-val { color:#22d3ee; }
+    .stat-card.c4 .stat-val { color:#fbbf24; }
+    .stat-card.c5 .stat-val { color:#34d399; }
+    .stat-card.c6 .stat-val { color:#f87171; }
+    .stat-label { font-size:12px; color:var(--text2); margin-top:6px; font-weight:500; text-transform:uppercase; letter-spacing:0.05em; }
+    .grade-legend { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px; padding:16px; background:var(--card); border:1px solid var(--border); border-radius:12px; }
+    .gl-item { display:flex; align-items:center; gap:5px; font-size:12px; }
+    .gl-dot { width:12px; height:12px; border-radius:3px; }
+    .leaderboard { display:flex; flex-direction:column; gap:8px; }
+    .lb-row {
+      display:flex; align-items:center; gap:14px;
+      background:var(--bg3); border:1px solid var(--border); border-radius:12px;
+      padding:14px 18px; transition:all 0.2s; cursor:default;
+    }
+    .lb-row:hover { background:var(--bg2); border-color:var(--accent); transform:translateX(4px); }
+    .lb-row.r1 { border-color:#f59e0b; background:linear-gradient(135deg,rgba(245,158,11,0.08),var(--bg3)); }
+    .lb-row.r2 { border-color:#94a3b8; background:linear-gradient(135deg,rgba(148,163,184,0.08),var(--bg3)); }
+    .lb-row.r3 { border-color:#b45309; background:linear-gradient(135deg,rgba(180,83,9,0.08),var(--bg3)); }
+    .lb-num {
+      width:36px; height:36px; border-radius:50%; display:flex; align-items:center;
+      justify-content:center; font-weight:800; font-size:15px; flex-shrink:0;
+    }
+    .r1 .lb-num { background:rgba(245,158,11,0.2); color:#fbbf24; }
+    .r2 .lb-num { background:rgba(148,163,184,0.2); color:#cbd5e1; }
+    .r3 .lb-num { background:rgba(180,83,9,0.2); color:#d97706; }
+    .lb-row:not(.r1):not(.r2):not(.r3) .lb-num { background:var(--bg2); color:var(--text2); }
+    .lb-name { font-weight:600; font-size:14px; }
+    .lb-reg { font-size:11px; color:var(--text2); font-family:monospace; }
+    .lb-pills { display:flex; gap:4px; flex-wrap:wrap; margin-top:5px; }
+    .g-pill { font-size:10px; font-weight:700; padding:2px 7px; border-radius:999px; }
+    .lb-right { display:flex; flex-direction:column; align-items:flex-end; gap:5px; flex-shrink:0; }
+    .lb-sgpa { font-size:22px; font-weight:800; font-family:'Outfit',sans-serif; }
+    .lb-bar-bg { width:120px; background:var(--bg); border-radius:4px; height:8px; overflow:hidden; }
+    .lb-bar { height:100%; border-radius:4px; background:linear-gradient(90deg,#7c3aed,#06b6d4); }
+    .lb-status { font-size:11px; font-weight:600; }
+    .chart-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:20px; }
+    .chart-card {
+      background:var(--card); border:1px solid var(--border); border-radius:16px; padding:24px;
+      transition:box-shadow 0.2s;
+    }
+    .chart-card:hover { box-shadow:0 8px 32px rgba(0,0,0,0.3); }
+    .fw { grid-column:1/-1; }
+    .chart-title { font-size:15px; font-weight:600; margin-bottom:18px; }
+    .ch300 { position:relative; height:300px; }
+    .ch360 { position:relative; height:360px; }
+    .table-wrap { overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    thead tr { background:var(--bg3); }
+    thead th {
+      padding:12px 14px; text-align:left; font-weight:600; font-size:11px;
+      text-transform:uppercase; letter-spacing:0.06em; color:var(--text2);
+      border-bottom:1px solid var(--border); white-space:nowrap;
+    }
+    tbody tr { border-bottom:1px solid rgba(48,54,61,0.5); transition:background 0.15s; }
+    tbody tr:hover { background:rgba(124,58,237,0.05); }
+    tbody td { padding:11px 14px; }
+    .gb {
+      display:inline-flex; align-items:center; justify-content:center;
+      width:30px; height:26px; border-radius:6px; font-weight:700; font-size:12px;
+    }
+    .gb-O { background:rgba(124,58,237,0.2); color:#a78bfa; border:1px solid rgba(124,58,237,0.4); }
+    .gb-E { background:rgba(37,99,235,0.2); color:#93c5fd; border:1px solid rgba(37,99,235,0.4); }
+    .gb-S { background:rgba(8,145,178,0.2); color:#67e8f9; border:1px solid rgba(8,145,178,0.4); }
+    .gb-A { background:rgba(5,150,105,0.2); color:#6ee7b7; border:1px solid rgba(5,150,105,0.4); }
+    .gb-B { background:rgba(101,163,13,0.2); color:#bef264; border:1px solid rgba(101,163,13,0.4); }
+    .gb-C { background:rgba(217,119,6,0.2); color:#fcd34d; border:1px solid rgba(217,119,6,0.4); }
+    .gb-D { background:rgba(234,88,12,0.2); color:#fdba74; border:1px solid rgba(234,88,12,0.4); }
+    .gb-F { background:rgba(220,38,38,0.2); color:#fca5a5; border:1px solid rgba(220,38,38,0.4); }
+    .gb-M { background:rgba(127,29,29,0.2); color:#fca5a5; border:1px solid rgba(127,29,29,0.4); }
+    .subj-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
+    .subj-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; }
+    .subj-code { font-size:11px; color:var(--accent); font-weight:600; font-family:monospace; margin-bottom:4px; }
+    .subj-name { font-weight:700; font-size:14px; margin-bottom:12px; }
+    .subj-meta { display:flex; gap:16px; margin-bottom:12px; font-size:12px; }
+    .gbar-row { display:flex; align-items:center; gap:8px; margin-bottom:5px; }
+    .gbar-lbl { width:14px; font-weight:700; font-size:12px; text-align:center; }
+    .gbar-bg { flex:1; background:var(--bg); border-radius:4px; height:14px; overflow:hidden; }
+    .gbar-fill { height:100%; border-radius:4px; }
+    .gbar-cnt { font-size:11px; color:var(--text2); min-width:20px; text-align:right; font-weight:600; }
+    .footer {
+      text-align:center; padding:32px 24px; color:var(--text2); font-size:12px;
+      border-top:1px solid var(--border); margin-top:48px;
+    }
+    @media(max-width:768px) { .chart-grid { grid-template-columns:1fr; } .stat-grid { grid-template-columns:repeat(2,1fr); } }
+  </style>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <div class="badge">Result Analytics Dashboard</div>
+    <h1>BTech 2025 Batch &mdash; 2nd Semester</h1>
+    <p class="subtitle">Civil Engineering &bull; End Term Examination &bull; Academic Year 2025&ndash;26 &bull; CUTM Bhubaneswar</p>
+    <div class="meta-row">
+      <div class="meta-chip">&#128218; Subjects: <strong>7</strong></div>
+      <div class="meta-chip">&#128101; Students: <strong>23</strong></div>
+      <div class="meta-chip">&#127891; Scale: <strong>O(10) to F(0)</strong></div>
+      <div class="meta-chip">&#128197; Even Semester <strong>2025-26</strong></div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="section">
+    <div class="section-title"><span></span> At a Glance</div>
+    <div class="stat-grid" id="statGrid"></div>
+  </div>
+
+  <div class="grade-legend" id="gradeLegend"></div>
+
+  <div class="section">
+    <div class="section-title"><span></span> &#127942; SGPA Ranking &mdash; All Students</div>
+    <div class="leaderboard" id="leaderboard"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span></span> &#128203; Student Grade Sheet (All Subjects)</div>
+    <div class="table-wrap"><table id="gradeTable"></table></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span></span> &#128202; Performance Charts</div>
+    <div class="chart-grid">
+      <div class="chart-card fw"><div class="chart-title">SGPA Comparison &mdash; All Students (Best to Lowest)</div><div class="ch360"><canvas id="chartSGPA"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">&#128225; Subject Radar &mdash; Top 5 Performers</div><div class="ch300"><canvas id="chartRadar"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">&#127843; Overall Grade Distribution</div><div class="ch300"><canvas id="chartDonut"></canvas></div></div>
+      <div class="chart-card fw"><div class="chart-title">&#128293; Grade Points per Student per Subject</div><div class="ch360"><canvas id="chartHeat"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">&#9989; Pass vs Fail by Subject</div><div class="ch300"><canvas id="chartPassFail"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">&#128200; Average Grade Point by Subject</div><div class="ch300"><canvas id="chartSubAvg"></canvas></div></div>
+      <div class="chart-card fw"><div class="chart-title">&#128218; Grade Distribution per Subject (Stacked)</div><div class="ch360"><canvas id="chartStack"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">&#127919; SGPA Category Distribution</div><div class="ch300"><canvas id="chartCat"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">&#128201; SGPA Trend (Rank 1 to 23)</div><div class="ch300"><canvas id="chartTrend"></canvas></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span></span> &#128218; Subject-wise Grade Breakdown</div>
+    <div class="subj-cards" id="subjCards"></div>
+  </div>
+</div>
+
+<div class="footer">
+  <p>&#127891; BTech 2025 Batch &mdash; 2nd Semester Result Analysis | Civil Engineering | CUTM Bhubaneswar</p>
+  <p style="margin-top:6px">Grading: O=10 (Outstanding) &bull; E=9 (Excellent) &bull; S=8 (Superior) &bull; A=7 (Above Avg) &bull; B=6 (Good) &bull; C=5 (Satisfactory) &bull; D=4 (Pass) &bull; F/M=0 (Fail)</p>
+</div>
+
+<script>
+const GP = {O:10,E:9,S:8,A:7,B:6,C:5,D:4,F:0,M:0,R:0};
+const GC = {
+  O:'rgba(124,58,237,0.85)',E:'rgba(37,99,235,0.85)',S:'rgba(8,145,178,0.85)',
+  A:'rgba(5,150,105,0.85)',B:'rgba(101,163,13,0.85)',C:'rgba(217,119,6,0.85)',
+  D:'rgba(234,88,12,0.85)',F:'rgba(220,38,38,0.85)',M:'rgba(127,29,29,0.85)'
+};
+const GO = ['O','E','S','A','B','C','D','F','M'];
+const GI = [
+  ['O','Outstanding','#7c3aed'],['E','Excellent','#2563eb'],['S','Superior','#0891b2'],
+  ['A','Above Avg','#059669'],['B','Good','#65a30d'],['C','Satisfactory','#d97706'],
+  ['D','Pass','#ea580c'],['F','Fail','#dc2626'],['M','Absent/Malpractice','#7f1d1d']
+];
+const PAL = ['#7c3aed','#2563eb','#0891b2','#059669','#65a30d','#d97706','#ea580c','#dc2626',
+  '#8b5cf6','#3b82f6','#06b6d4','#10b981','#84cc16','#f59e0b','#ef4444','#a855f7',
+  '#ec4899','#14b8a6','#f97316','#6366f1','#22d3ee','#4ade80','#fbbf24'];
+
+const RAW = [
+  ['250301110001','OMM SAMANTARAY','CUTM1066','CONCRETE TECHNOLOGY','A'],
+  ['250301110002','PAPUN PRADHAN','CUTM1066','CONCRETE TECHNOLOGY','E'],
+  ['250301110003','AMLAN DASH','CUTM1066','CONCRETE TECHNOLOGY','E'],
+  ['250301110005','HARIHAR DAS','CUTM1066','CONCRETE TECHNOLOGY','E'],
+  ['250301110006','SHIBA MAJHI','CUTM1066','CONCRETE TECHNOLOGY','E'],
+  ['250301110007','DIPTI MOHAPATRA','CUTM1066','CONCRETE TECHNOLOGY','E'],
+  ['250301110009','ISHANT KUMAR','CUTM1066','CONCRETE TECHNOLOGY','A'],
+  ['250301110010','PRATIK PARIDA','CUTM1066','CONCRETE TECHNOLOGY','S'],
+  ['250301110011','SHRUTI PATRA','CUTM1066','CONCRETE TECHNOLOGY','S'],
+  ['250301110012','PRIYA SWAIN','CUTM1066','CONCRETE TECHNOLOGY','A'],
+  ['250301110013','ADITYA PARIDA','CUTM1066','CONCRETE TECHNOLOGY','E'],
+  ['250301110014','VIVEK SINGH','CUTM1066','CONCRETE TECHNOLOGY','S'],
+  ['250301110016','PRATISMRUTI DAKUA','CUTM1066','CONCRETE TECHNOLOGY','O'],
+  ['250301110017','SHIV KUMAR','CUTM1066','CONCRETE TECHNOLOGY','S'],
+  ['250301110018','RAHUL RAJ','CUTM1066','CONCRETE TECHNOLOGY','A'],
+  ['250301110019','NIBEDITA SENAPATI','CUTM1066','CONCRETE TECHNOLOGY','E'],
+  ['250301110020','ARNAB SAMANTA','CUTM1066','CONCRETE TECHNOLOGY','A'],
+  ['250301110021','NAMITA MOHAPATRA','CUTM1066','CONCRETE TECHNOLOGY','O'],
+  ['250301110022','SHAKTI MISHRA','CUTM1066','CONCRETE TECHNOLOGY','A'],
+  ['250301110023','MAHAVEER NAIK','CUTM1066','CONCRETE TECHNOLOGY','E'],
+  ['250301110024','ABHAY SAHU','CUTM1066','CONCRETE TECHNOLOGY','A'],
+  ['250301110025','SASHIBHUSAN SATAPATHY','CUTM1066','CONCRETE TECHNOLOGY','A'],
+  ['250301110026','AANAND YADAV','CUTM1066','CONCRETE TECHNOLOGY','O'],
+  ['250301110001','OMM SAMANTARAY','CUTM1001','DIFF EQ & LINEAR ALGEBRA','B'],
+  ['250301110002','PAPUN PRADHAN','CUTM1001','DIFF EQ & LINEAR ALGEBRA','A'],
+  ['250301110003','AMLAN DASH','CUTM1001','DIFF EQ & LINEAR ALGEBRA','F'],
+  ['250301110005','HARIHAR DAS','CUTM1001','DIFF EQ & LINEAR ALGEBRA','A'],
+  ['250301110006','SHIBA MAJHI','CUTM1001','DIFF EQ & LINEAR ALGEBRA','F'],
+  ['250301110007','DIPTI MOHAPATRA','CUTM1001','DIFF EQ & LINEAR ALGEBRA','B'],
+  ['250301110009','ISHANT KUMAR','CUTM1001','DIFF EQ & LINEAR ALGEBRA','A'],
+  ['250301110010','PRATIK PARIDA','CUTM1001','DIFF EQ & LINEAR ALGEBRA','F'],
+  ['250301110011','SHRUTI PATRA','CUTM1001','DIFF EQ & LINEAR ALGEBRA','A'],
+  ['250301110012','PRIYA SWAIN','CUTM1001','DIFF EQ & LINEAR ALGEBRA','B'],
+  ['250301110013','ADITYA PARIDA','CUTM1001','DIFF EQ & LINEAR ALGEBRA','B'],
+  ['250301110014','VIVEK SINGH','CUTM1001','DIFF EQ & LINEAR ALGEBRA','F'],
+  ['250301110016','PRATISMRUTI DAKUA','CUTM1001','DIFF EQ & LINEAR ALGEBRA','E'],
+  ['250301110017','SHIV KUMAR','CUTM1001','DIFF EQ & LINEAR ALGEBRA','A'],
+  ['250301110018','RAHUL RAJ','CUTM1001','DIFF EQ & LINEAR ALGEBRA','F'],
+  ['250301110019','NIBEDITA SENAPATI','CUTM1001','DIFF EQ & LINEAR ALGEBRA','A'],
+  ['250301110020','ARNAB SAMANTA','CUTM1001','DIFF EQ & LINEAR ALGEBRA','F'],
+  ['250301110021','NAMITA MOHAPATRA','CUTM1001','DIFF EQ & LINEAR ALGEBRA','A'],
+  ['250301110022','SHAKTI MISHRA','CUTM1001','DIFF EQ & LINEAR ALGEBRA','B'],
+  ['250301110023','MAHAVEER NAIK','CUTM1001','DIFF EQ & LINEAR ALGEBRA','E'],
+  ['250301110024','ABHAY SAHU','CUTM1001','DIFF EQ & LINEAR ALGEBRA','F'],
+  ['250301110025','SASHIBHUSAN SATAPATHY','CUTM1001','DIFF EQ & LINEAR ALGEBRA','F'],
+  ['250301110026','AANAND YADAV','CUTM1001','DIFF EQ & LINEAR ALGEBRA','A'],
+  ['250301110001','OMM SAMANTARAY','CUTM1674','ENVIRONMENTAL SCIENCE','A'],
+  ['250301110002','PAPUN PRADHAN','CUTM1674','ENVIRONMENTAL SCIENCE','A'],
+  ['250301110003','AMLAN DASH','CUTM1674','ENVIRONMENTAL SCIENCE','A'],
+  ['250301110005','HARIHAR DAS','CUTM1674','ENVIRONMENTAL SCIENCE','E'],
+  ['250301110006','SHIBA MAJHI','CUTM1674','ENVIRONMENTAL SCIENCE','B'],
+  ['250301110007','DIPTI MOHAPATRA','CUTM1674','ENVIRONMENTAL SCIENCE','C'],
+  ['250301110009','ISHANT KUMAR','CUTM1674','ENVIRONMENTAL SCIENCE','A'],
+  ['250301110010','PRATIK PARIDA','CUTM1674','ENVIRONMENTAL SCIENCE','S'],
+  ['250301110011','SHRUTI PATRA','CUTM1674','ENVIRONMENTAL SCIENCE','S'],
+  ['250301110012','PRIYA SWAIN','CUTM1674','ENVIRONMENTAL SCIENCE','C'],
+  ['250301110013','ADITYA PARIDA','CUTM1674','ENVIRONMENTAL SCIENCE','A'],
+  ['250301110014','VIVEK SINGH','CUTM1674','ENVIRONMENTAL SCIENCE','B'],
+  ['250301110016','PRATISMRUTI DAKUA','CUTM1674','ENVIRONMENTAL SCIENCE','O'],
+  ['250301110017','SHIV KUMAR','CUTM1674','ENVIRONMENTAL SCIENCE','A'],
+  ['250301110018','RAHUL RAJ','CUTM1674','ENVIRONMENTAL SCIENCE','B'],
+  ['250301110019','NIBEDITA SENAPATI','CUTM1674','ENVIRONMENTAL SCIENCE','A'],
+  ['250301110020','ARNAB SAMANTA','CUTM1674','ENVIRONMENTAL SCIENCE','S'],
+  ['250301110021','NAMITA MOHAPATRA','CUTM1674','ENVIRONMENTAL SCIENCE','O'],
+  ['250301110022','SHAKTI MISHRA','CUTM1674','ENVIRONMENTAL SCIENCE','B'],
+  ['250301110023','MAHAVEER NAIK','CUTM1674','ENVIRONMENTAL SCIENCE','A'],
+  ['250301110024','ABHAY SAHU','CUTM1674','ENVIRONMENTAL SCIENCE','B'],
+  ['250301110025','SASHIBHUSAN SATAPATHY','CUTM1674','ENVIRONMENTAL SCIENCE','F'],
+  ['250301110026','AANAND YADAV','CUTM1674','ENVIRONMENTAL SCIENCE','O'],
+  ['250301110001','OMM SAMANTARAY','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','D'],
+  ['250301110002','PAPUN PRADHAN','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','B'],
+  ['250301110003','AMLAN DASH','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','B'],
+  ['250301110005','HARIHAR DAS','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','D'],
+  ['250301110006','SHIBA MAJHI','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','D'],
+  ['250301110007','DIPTI MOHAPATRA','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','F'],
+  ['250301110009','ISHANT KUMAR','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','C'],
+  ['250301110010','PRATIK PARIDA','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','F'],
+  ['250301110011','SHRUTI PATRA','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','C'],
+  ['250301110012','PRIYA SWAIN','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','F'],
+  ['250301110013','ADITYA PARIDA','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','C'],
+  ['250301110014','VIVEK SINGH','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','D'],
+  ['250301110016','PRATISMRUTI DAKUA','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','A'],
+  ['250301110017','SHIV KUMAR','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','D'],
+  ['250301110018','RAHUL RAJ','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','C'],
+  ['250301110019','NIBEDITA SENAPATI','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','B'],
+  ['250301110020','ARNAB SAMANTA','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','D'],
+  ['250301110021','NAMITA MOHAPATRA','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','E'],
+  ['250301110022','SHAKTI MISHRA','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','D'],
+  ['250301110023','MAHAVEER NAIK','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','B'],
+  ['250301110024','ABHAY SAHU','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','D'],
+  ['250301110025','SASHIBHUSAN SATAPATHY','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','F'],
+  ['250301110026','AANAND YADAV','CUVA4060','GENDER HUMAN RIGHTS & ETHICS','A'],
+  ['250301110001','OMM SAMANTARAY','CUCV1002','GEOMETRIC MODELING','A'],
+  ['250301110002','PAPUN PRADHAN','CUCV1002','GEOMETRIC MODELING','E'],
+  ['250301110003','AMLAN DASH','CUCV1002','GEOMETRIC MODELING','E'],
+  ['250301110005','HARIHAR DAS','CUCV1002','GEOMETRIC MODELING','E'],
+  ['250301110006','SHIBA MAJHI','CUCV1002','GEOMETRIC MODELING','A'],
+  ['250301110007','DIPTI MOHAPATRA','CUCV1002','GEOMETRIC MODELING','E'],
+  ['250301110009','ISHANT KUMAR','CUCV1002','GEOMETRIC MODELING','E'],
+  ['250301110010','PRATIK PARIDA','CUCV1002','GEOMETRIC MODELING','B'],
+  ['250301110011','SHRUTI PATRA','CUCV1002','GEOMETRIC MODELING','S'],
+  ['250301110012','PRIYA SWAIN','CUCV1002','GEOMETRIC MODELING','E'],
+  ['250301110013','ADITYA PARIDA','CUCV1002','GEOMETRIC MODELING','A'],
+  ['250301110014','VIVEK SINGH','CUCV1002','GEOMETRIC MODELING','A'],
+  ['250301110016','PRATISMRUTI DAKUA','CUCV1002','GEOMETRIC MODELING','E'],
+  ['250301110017','SHIV KUMAR','CUCV1002','GEOMETRIC MODELING','A'],
+  ['250301110018','RAHUL RAJ','CUCV1002','GEOMETRIC MODELING','A'],
+  ['250301110019','NIBEDITA SENAPATI','CUCV1002','GEOMETRIC MODELING','A'],
+  ['250301110020','ARNAB SAMANTA','CUCV1002','GEOMETRIC MODELING','B'],
+  ['250301110021','NAMITA MOHAPATRA','CUCV1002','GEOMETRIC MODELING','E'],
+  ['250301110022','SHAKTI MISHRA','CUCV1002','GEOMETRIC MODELING','E'],
+  ['250301110023','MAHAVEER NAIK','CUCV1002','GEOMETRIC MODELING','E'],
+  ['250301110024','ABHAY SAHU','CUCV1002','GEOMETRIC MODELING','A'],
+  ['250301110025','SASHIBHUSAN SATAPATHY','CUCV1002','GEOMETRIC MODELING','A'],
+  ['250301110026','AANAND YADAV','CUCV1002','GEOMETRIC MODELING','E'],
+  ['250301110001','OMM SAMANTARAY','CUTM1006','MECHANICS FOR ENGINEERS','A'],
+  ['250301110002','PAPUN PRADHAN','CUTM1006','MECHANICS FOR ENGINEERS','B'],
+  ['250301110003','AMLAN DASH','CUTM1006','MECHANICS FOR ENGINEERS','F'],
+  ['250301110005','HARIHAR DAS','CUTM1006','MECHANICS FOR ENGINEERS','A'],
+  ['250301110006','SHIBA MAJHI','CUTM1006','MECHANICS FOR ENGINEERS','B'],
+  ['250301110007','DIPTI MOHAPATRA','CUTM1006','MECHANICS FOR ENGINEERS','C'],
+  ['250301110009','ISHANT KUMAR','CUTM1006','MECHANICS FOR ENGINEERS','B'],
+  ['250301110010','PRATIK PARIDA','CUTM1006','MECHANICS FOR ENGINEERS','S'],
+  ['250301110011','SHRUTI PATRA','CUTM1006','MECHANICS FOR ENGINEERS','S'],
+  ['250301110012','PRIYA SWAIN','CUTM1006','MECHANICS FOR ENGINEERS','F'],
+  ['250301110013','ADITYA PARIDA','CUTM1006','MECHANICS FOR ENGINEERS','A'],
+  ['250301110014','VIVEK SINGH','CUTM1006','MECHANICS FOR ENGINEERS','C'],
+  ['250301110016','PRATISMRUTI DAKUA','CUTM1006','MECHANICS FOR ENGINEERS','O'],
+  ['250301110017','SHIV KUMAR','CUTM1006','MECHANICS FOR ENGINEERS','B'],
+  ['250301110018','RAHUL RAJ','CUTM1006','MECHANICS FOR ENGINEERS','F'],
+  ['250301110019','NIBEDITA SENAPATI','CUTM1006','MECHANICS FOR ENGINEERS','C'],
+  ['250301110020','ARNAB SAMANTA','CUTM1006','MECHANICS FOR ENGINEERS','F'],
+  ['250301110021','NAMITA MOHAPATRA','CUTM1006','MECHANICS FOR ENGINEERS','A'],
+  ['250301110022','SHAKTI MISHRA','CUTM1006','MECHANICS FOR ENGINEERS','C'],
+  ['250301110023','MAHAVEER NAIK','CUTM1006','MECHANICS FOR ENGINEERS','A'],
+  ['250301110024','ABHAY SAHU','CUTM1006','MECHANICS FOR ENGINEERS','F'],
+  ['250301110025','SASHIBHUSAN SATAPATHY','CUTM1006','MECHANICS FOR ENGINEERS','F'],
+  ['250301110026','AANAND YADAV','CUTM1006','MECHANICS FOR ENGINEERS','A'],
+  ['250301110001','OMM SAMANTARAY','CUTM2369','SURVEYING TECHNIQUES','A'],
+  ['250301110002','PAPUN PRADHAN','CUTM2369','SURVEYING TECHNIQUES','A'],
+  ['250301110003','AMLAN DASH','CUTM2369','SURVEYING TECHNIQUES','A'],
+  ['250301110005','HARIHAR DAS','CUTM2369','SURVEYING TECHNIQUES','A'],
+  ['250301110006','SHIBA MAJHI','CUTM2369','SURVEYING TECHNIQUES','A'],
+  ['250301110007','DIPTI MOHAPATRA','CUTM2369','SURVEYING TECHNIQUES','F'],
+  ['250301110009','ISHANT KUMAR','CUTM2369','SURVEYING TECHNIQUES','A'],
+  ['250301110010','PRATIK PARIDA','CUTM2369','SURVEYING TECHNIQUES','S'],
+  ['250301110011','SHRUTI PATRA','CUTM2369','SURVEYING TECHNIQUES','A'],
+  ['250301110012','PRIYA SWAIN','CUTM2369','SURVEYING TECHNIQUES','F'],
+  ['250301110013','ADITYA PARIDA','CUTM2369','SURVEYING TECHNIQUES','A'],
+  ['250301110014','VIVEK SINGH','CUTM2369','SURVEYING TECHNIQUES','B'],
+  ['250301110016','PRATISMRUTI DAKUA','CUTM2369','SURVEYING TECHNIQUES','O'],
+  ['250301110017','SHIV KUMAR','CUTM2369','SURVEYING TECHNIQUES','F'],
+  ['250301110018','RAHUL RAJ','CUTM2369','SURVEYING TECHNIQUES','F'],
+  ['250301110019','NIBEDITA SENAPATI','CUTM2369','SURVEYING TECHNIQUES','M'],
+  ['250301110020','ARNAB SAMANTA','CUTM2369','SURVEYING TECHNIQUES','F'],
+  ['250301110021','NAMITA MOHAPATRA','CUTM2369','SURVEYING TECHNIQUES','O'],
+  ['250301110022','SHAKTI MISHRA','CUTM2369','SURVEYING TECHNIQUES','F'],
+  ['250301110023','MAHAVEER NAIK','CUTM2369','SURVEYING TECHNIQUES','B'],
+  ['250301110024','ABHAY SAHU','CUTM2369','SURVEYING TECHNIQUES','B'],
+  ['250301110025','SASHIBHUSAN SATAPATHY','CUTM2369','SURVEYING TECHNIQUES','F'],
+  ['250301110026','AANAND YADAV','CUTM2369','SURVEYING TECHNIQUES','E'],
+];
+
+// Build data
+const stuMap={};const subSet=new Set();
+RAW.forEach(([r,n,c,s,g])=>{if(!stuMap[r])stuMap[r]={r,n,g:{}};stuMap[r].g[s]=g;subSet.add(s);});
+const subs=[...subSet].sort();
+const stuList=Object.values(stuMap);
+stuList.forEach(s=>{
+  s.pts=subs.reduce((a,sub)=>{a[sub]=GP[s.g[sub]]??0;return a;},{});
+  s.sgpa=+((subs.map(sub=>s.pts[sub]).reduce((a,b)=>a+b,0))/subs.length).toFixed(2);
+  s.fails=subs.filter(sub=>['F','M','R'].includes(s.g[sub])).length;
+});
+const ranked=[...stuList].sort((a,b)=>b.sgpa-a.sgpa);
+ranked.forEach((s,i)=>s.rank=i+1);
+
+// Stats
+const allG=RAW.map(r=>r[4]);
+const passRate=((allG.filter(g=>!['F','M','R'].includes(g)).length/allG.length)*100).toFixed(0);
+const avgSGPA=(stuList.reduce((a,s)=>a+s.sgpa,0)/stuList.length).toFixed(2);
+
+// Stat cards
+const stats=[
+  {i:'&#128101;',v:stuList.length,l:'Total Students',c:'c1'},
+  {i:'&#128218;',v:subs.length,l:'Subjects',c:'c2'},
+  {i:'&#127919;',v:avgSGPA,l:'Class Avg SGPA',c:'c3'},
+  {i:'&#127942;',v:ranked[0].sgpa,l:'Highest SGPA',c:'c4'},
+  {i:'&#9989;',v:passRate+'%',l:'Overall Pass Rate',c:'c5'},
+  {i:'&#10060;',v:stuList.filter(s=>s.fails>0).length,l:'Students with Backlogs',c:'c6'},
+];
+document.getElementById('statGrid').innerHTML=stats.map(s=>`
+<div class="stat-card ${s.c}">
+  <div class="stat-icon">${s.i}</div>
+  <div class="stat-val">${s.v}</div>
+  <div class="stat-label">${s.l}</div>
+</div>`).join('');
+
+// Grade legend
+document.getElementById('gradeLegend').innerHTML=GI.map(([g,l,c])=>`
+<div class="gl-item"><div class="gl-dot" style="background:${c}"></div>
+<strong style="color:${c}">${g}</strong>&nbsp;&ndash;&nbsp;${l}</div>`).join('');
+
+// Grade badge
+function gb(g){
+  if(!g)return'<span class="gb">-</span>';
+  return`<span class="gb gb-${g}">${g}</span>`;
+}
+function gc(g){return GC[g]||'#888';}
+function sgpaColor(v){return v>=8?'#34d399':v>=6?'#60a5fa':v>=4?'#fbbf24':'#f87171';}
+
+// Leaderboard
+document.getElementById('leaderboard').innerHTML=ranked.map((s,i)=>{
+  const rc=i<3?`r${i+1}`:'';
+  const pills=subs.map(sub=>`<span class="g-pill" style="background:${gc(s.g[sub])}22;color:${gc(s.g[sub])};border:1px solid ${gc(s.g[sub])}55">${s.g[sub]||'-'}</span>`).join('');
+  return`<div class="lb-row ${rc}">
+<div class="lb-num">${i+1}</div>
+<div style="flex:1;min-width:0">
+  <div class="lb-name">${s.n}</div>
+  <div class="lb-reg">${s.r}</div>
+  <div class="lb-pills">${pills}</div>
+</div>
+<div class="lb-right">
+  <div class="lb-sgpa" style="color:${sgpaColor(s.sgpa)}">${s.sgpa}</div>
+  <div class="lb-bar-bg"><div class="lb-bar" style="width:${s.sgpa*10}%"></div></div>
+  <div class="lb-status" style="color:${s.fails===0?'#34d399':'#f87171'}">${s.fails===0?'&#10003; Clear':'&#9888; '+s.fails+' Backlog'+(s.fails>1?'s':'')}</div>
+</div></div>`;
+}).join('');
+
+// Grade table
+const shortS=subs.map(s=>s.split(' ').slice(0,2).join(' '));
+document.getElementById('gradeTable').innerHTML=`
+<thead><tr>
+  <th>#</th><th>Reg No</th><th>Student Name</th>
+  ${subs.map((s,i)=>`<th title="${s}">${shortS[i]}</th>`).join('')}
+  <th>SGPA</th><th>Status</th>
+</tr></thead>
+<tbody>
+${ranked.map((s,i)=>{
+  const med=i===0?'&#127945;':i===1?'&#129352;':i===2?'&#129353;':'';
+  const sc=i<3?['#fbbf24','#cbd5e1','#d97706'][i]:'var(--text2)';
+  return`<tr>
+    <td style="font-weight:700;text-align:center;color:${sc}">${med||i+1}</td>
+    <td style="font-family:monospace;font-size:11px;color:var(--text2)">${s.r}</td>
+    <td style="font-weight:600">${s.n}</td>
+    ${subs.map(sub=>`<td style="text-align:center">${gb(s.g[sub])}</td>`).join('')}
+    <td style="font-weight:800;font-size:16px;font-family:'Outfit',sans-serif;color:${sgpaColor(s.sgpa)}">${s.sgpa}</td>
+    <td style="font-size:12px;font-weight:600;color:${s.fails===0?'#34d399':'#f87171'}">${s.fails===0?'&#10003; Clear':'&#9888; '+s.fails+' Backlog'+(s.fails>1?'s':'')}</td>
+  </tr>`;
+}).join('')}
+</tbody>`;
+
+// Subject cards
+document.getElementById('subjCards').innerHTML=subs.map(sub=>{
+  const code=RAW.find(r=>r[3]===sub)[2];
+  const sg=RAW.filter(r=>r[3]===sub).map(r=>r[4]);
+  const cnt={};GO.forEach(g=>{cnt[g]=sg.filter(x=>x===g).length;});
+  const mx=Math.max(...Object.values(cnt));
+  const avg=(sg.map(g=>GP[g]||0).reduce((a,b)=>a+b,0)/sg.length).toFixed(1);
+  const pass=sg.filter(g=>!['F','M','R'].includes(g)).length;
+  const bars=GO.filter(g=>cnt[g]>0).map(g=>{
+    const w=mx>0?(cnt[g]/mx*100).toFixed(0):0;
+    return`<div class="gbar-row">
+<span class="gbar-lbl" style="color:${GC[g]}">${g}</span>
+<div class="gbar-bg"><div class="gbar-fill" style="width:${w}%;background:${GC[g]}"></div></div>
+<span class="gbar-cnt">${cnt[g]}</span></div>`;
+  }).join('');
+  return`<div class="subj-card">
+<div class="subj-code">${code}</div>
+<div class="subj-name">${sub}</div>
+<div class="subj-meta">
+  <span style="color:var(--text2)">Avg GP: <strong style="color:var(--text)">${avg}/10</strong></span>
+  <span style="color:var(--text2)">Pass: <strong style="color:#34d399">${pass}/${sg.length}</strong></span>
+  <span style="color:var(--text2)">Fail: <strong style="color:#f87171">${sg.length-pass}</strong></span>
+</div>
+<div>${bars}</div></div>`;
+}).join('');
+
+// Charts
+Chart.defaults.color='#8b949e';
+Chart.defaults.borderColor='rgba(48,54,61,0.6)';
+
+// SGPA Bar
+new Chart(document.getElementById('chartSGPA'),{
+  type:'bar',
+  data:{
+    labels:ranked.map(s=>s.n),
+    datasets:[{
+      label:'SGPA',data:ranked.map(s=>s.sgpa),
+      backgroundColor:ranked.map(s=>s.sgpa>=8?'rgba(52,211,153,0.85)':s.sgpa>=6?'rgba(96,165,250,0.85)':s.sgpa>=4?'rgba(251,191,36,0.85)':'rgba(248,113,113,0.85)'),
+      borderColor:ranked.map(s=>s.sgpa>=8?'#10b981':s.sgpa>=6?'#3b82f6':s.sgpa>=4?'#f59e0b':'#ef4444'),
+      borderWidth:2,borderRadius:8,borderSkipped:false
+    }]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{display:false},ticks:{font:{size:10},maxRotation:45}},
+      y:{min:0,max:10,ticks:{stepSize:1},title:{display:true,text:'SGPA (out of 10)'}}
+    }}
+});
+
+// Radar - top 5
+const top5=ranked.slice(0,5);
+new Chart(document.getElementById('chartRadar'),{
+  type:'radar',
+  data:{
+    labels:subs.map(s=>s.split(' ').slice(0,2).join(' ')),
+    datasets:top5.map((s,i)=>({
+      label:s.n.split(' ')[0],
+      data:subs.map(sub=>s.pts[sub]),
+      borderColor:PAL[i],backgroundColor:PAL[i]+'22',
+      borderWidth:2,pointBackgroundColor:PAL[i],pointRadius:3
+    }))
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    scales:{r:{min:0,max:10,ticks:{stepSize:2,font:{size:9}},pointLabels:{font:{size:10}}}},
+    plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}}}}
+});
+
+// Doughnut - grade dist
+const gc2={};RAW.forEach(r=>{gc2[r[4]]=(gc2[r[4]]||0)+1;});
+const dg=Object.keys(gc2).sort((a,b)=>GO.indexOf(a)-GO.indexOf(b));
+new Chart(document.getElementById('chartDonut'),{
+  type:'doughnut',
+  data:{
+    labels:dg.map(g=>`${g} - ${GI.find(x=>x[0]===g)?.[1]||g}`),
+    datasets:[{data:dg.map(g=>gc2[g]),backgroundColor:dg.map(g=>GC[g]||'#888'),borderColor:'#1c2128',borderWidth:3}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
+    plugins:{legend:{position:'right',labels:{font:{size:11},boxWidth:12,padding:8}},
+    tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${ctx.raw} (${((ctx.raw/RAW.length)*100).toFixed(1)}%)`}}}}
+});
+
+// Heat - grouped bar per subject, per student
+new Chart(document.getElementById('chartHeat'),{
+  type:'bar',
+  data:{
+    labels:subs.map(s=>s.split(' ').slice(0,2).join(' ')),
+    datasets:ranked.map((s,i)=>({
+      label:s.n.split(' ')[0],data:subs.map(sub=>s.pts[sub]),
+      backgroundColor:PAL[i%PAL.length]+'cc',borderColor:PAL[i%PAL.length],
+      borderWidth:1,borderRadius:3
+    }))
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom',labels:{font:{size:8},boxWidth:8,padding:5}},tooltip:{mode:'index',intersect:false}},
+    scales:{x:{grid:{display:false}},y:{min:0,max:10,ticks:{stepSize:2},title:{display:true,text:'Grade Points'}}}}
+});
+
+// Pass/Fail horizontal
+const pf=subs.map(sub=>{
+  const sg=RAW.filter(r=>r[3]===sub).map(r=>r[4]);
+  return{pass:sg.filter(g=>!['F','M','R'].includes(g)).length,fail:sg.filter(g=>['F','M','R'].includes(g)).length};
+});
+new Chart(document.getElementById('chartPassFail'),{
+  type:'bar',
+  data:{
+    labels:subs.map(s=>s.split(' ').slice(0,2).join(' ')),
+    datasets:[
+      {label:'Pass',data:pf.map(d=>d.pass),backgroundColor:'rgba(52,211,153,0.8)',borderRadius:4},
+      {label:'Fail/Absent',data:pf.map(d=>d.fail),backgroundColor:'rgba(248,113,113,0.8)',borderRadius:4}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+    plugins:{legend:{position:'top',labels:{font:{size:11},boxWidth:10}},tooltip:{mode:'index',intersect:false}},
+    scales:{x:{stacked:true,max:23},y:{stacked:true,grid:{display:false}}}}
+});
+
+// Subject average
+const sa=subs.map(sub=>{
+  const pts=RAW.filter(r=>r[3]===sub).map(r=>GP[r[4]]||0);
+  return+(pts.reduce((a,b)=>a+b,0)/pts.length).toFixed(2);
+});
+new Chart(document.getElementById('chartSubAvg'),{
+  type:'bar',
+  data:{
+    labels:subs.map(s=>s.split(' ').slice(0,2).join(' ')),
+    datasets:[{
+      label:'Avg Grade Point',data:sa,
+      backgroundColor:sa.map(v=>v>=7?'rgba(52,211,153,0.8)':v>=5?'rgba(251,191,36,0.8)':'rgba(248,113,113,0.8)'),
+      borderColor:sa.map(v=>v>=7?'#10b981':v>=5?'#f59e0b':'#ef4444'),
+      borderWidth:2,borderRadius:8,borderSkipped:false
+    }]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`Avg GP: ${ctx.raw}/10`}}},
+    scales:{x:{grid:{display:false},ticks:{font:{size:10},maxRotation:30}},y:{min:0,max:10,ticks:{stepSize:1},title:{display:true,text:'Grade Points'}}}}
+});
+
+// Stacked by grade per subject
+const gradeStack=GO.filter(g=>gc2[g]>0).map(g=>({
+  label:g,data:subs.map(sub=>RAW.filter(r=>r[3]===sub&&r[4]===g).length),
+  backgroundColor:GC[g],borderColor:GC[g],borderWidth:1,borderRadius:3
+}));
+new Chart(document.getElementById('chartStack'),{
+  type:'bar',
+  data:{labels:subs.map(s=>s.split(' ').slice(0,2).join(' ')),datasets:gradeStack},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'right',labels:{font:{size:10},boxWidth:10}},tooltip:{mode:'index',intersect:false}},
+    scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,title:{display:true,text:'No. of Students'}}}}
+});
+
+// SGPA category pie
+const cats=[
+  {l:'Outstanding (>=9.0)',min:9,max:11,c:'rgba(124,58,237,0.85)'},
+  {l:'Excellent (8.0-8.9)',min:8,max:9,c:'rgba(37,99,235,0.85)'},
+  {l:'Good (6.0-7.9)',min:6,max:8,c:'rgba(52,211,153,0.85)'},
+  {l:'Average (4.0-5.9)',min:4,max:6,c:'rgba(251,191,36,0.85)'},
+  {l:'Poor (<4.0)',min:0,max:4,c:'rgba(248,113,113,0.85)'},
+];
+new Chart(document.getElementById('chartCat'),{
+  type:'pie',
+  data:{
+    labels:cats.map(c=>c.l),
+    datasets:[{data:cats.map(c=>stuList.filter(s=>s.sgpa>=c.min&&s.sgpa<c.max).length),
+    backgroundColor:cats.map(c=>c.c),borderColor:'#1c2128',borderWidth:3}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10,padding:8}},
+    tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw} student${ctx.raw!==1?'s':''}`}}}}
+});
+
+// SGPA trend line
+new Chart(document.getElementById('chartTrend'),{
+  type:'line',
+  data:{
+    labels:ranked.map((_,i)=>`#${i+1}`),
+    datasets:[{
+      label:'SGPA',data:ranked.map(s=>s.sgpa),
+      borderColor:'#7c3aed',backgroundColor:'rgba(124,58,237,0.1)',
+      fill:true,tension:0.4,
+      pointBackgroundColor:ranked.map(s=>sgpaColor(s.sgpa)),
+      pointRadius:5,pointHoverRadius:7
+    }]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},
+    tooltip:{callbacks:{label:ctx=>`${ranked[ctx.dataIndex].n}: ${ctx.raw}`,title:ctx=>`Rank ${ctx[0].label}`}}},
+    scales:{x:{grid:{display:false},title:{display:true,text:'Rank (1=Best)'}},y:{min:0,max:10,ticks:{stepSize:1}}}}
+});
+</script>
+</body>
+</html>
